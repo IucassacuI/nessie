@@ -1,0 +1,15 @@
+require 'rake/clean'
+
+objs = FileList['src/*.cpp'].map{|file| file.sub('src', 'bin').sub('.cpp', '.o')}
+CLEAN.add *objs
+CLOBBER.add 'bin/nessie.exe'
+
+rule '.o' => [proc {|name| name.sub('bin', 'src').sub('.o', '.cpp')}] do |t|
+  sh "g++ -g -c #{t.source} -o #{t.name}"
+end
+
+file 'bin/nessie.exe' => FileList[objs] do |t|
+  sh "g++ -o bin/nessie #{t.prerequisites.join ' '}"
+end
+
+task :default => ['bin/nessie.exe']
